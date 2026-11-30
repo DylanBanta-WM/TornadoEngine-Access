@@ -72,6 +72,10 @@
             @endif
         </x-settings-card>
 
+        @foreach ($cards as $card)
+            @include($card, ['user' => $user])
+        @endforeach
+
         {{-- Core's tour (0.27+), for people who can open Administration. --}}
         @if (\Illuminate\Support\Facades\Route::has('tour.restart') && auth()->user()->can('administration'))
             <x-settings-card :title="__('Tour')">

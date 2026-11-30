@@ -27,6 +27,9 @@ class Access
     /** @var list<string> Views modules add next to Edit on the Users list; each gets. */
     private array $userActions = [];
 
+    /** @var list<string> Cards modules add to someone's Profile page; each gets $user. */
+    private array $profileCards = [];
+
     /** @var array<int, list<string>> Each user's permissions, loaded once per request. */
     private array $granted = [];
 
@@ -78,6 +81,19 @@ class Access
     public function userActions(): array
     {
         return $this->userActions;
+    }
+
+    public function profileCard(string $view): static
+    {
+        $this->profileCards[] = $view;
+
+        return $this;
+    }
+
+    /** @return list<string> */
+    public function profileCards(): array
+    {
+        return $this->profileCards;
     }
 
     public function has(string $key): bool

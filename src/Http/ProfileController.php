@@ -52,6 +52,7 @@ class ProfileController extends Controller
             'signIn' => $signIn,
             'roles' => $roles,
             'permissions' => $permissions,
+            'cards' => $access->profileCards(),
             'tools' => class_exists(Nav::class) && method_exists(Nav::class, 'toolsFor')
                 ? app(Nav::class)->toolsFor($user) : [],
         ]);
