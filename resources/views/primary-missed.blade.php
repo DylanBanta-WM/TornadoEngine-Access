@@ -1,4 +1,4 @@
-{{-- People each role's primary rule missed, from the last sync. $missed from PrimaryRules::missed(). --}}
+{{-- Deprecated (Access 0.13): primary rules were replaced by roles' address checks. Kept for older Access-Google, AD and Entra releases. --}}
 @foreach ($missed ?? [] as $section)
     <div>
         <h4 class="font-medium text-gray-900 dark:text-gray-100">{{ __('People the primary rule for :role missed', ['role' => $section['role']]) }} ({{ count($section['people']) }})</h4>

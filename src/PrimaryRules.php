@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Support\Collection;
 
 /**
+ * @deprecated Primary rules were replaced by roles' address checks (AddressCheck) in Access 0.13. Kept so
+ * older Access-Google, Access-Microsoft-AD and Access-Microsoft-Entra releases keep working; remove later.
+ *
  * For import modules' primary rules: each role can have one rule that should cover everyone with
  * that role. After a sync, people another rule gave the role to, but the primary rule missed,
  * are listed (for example a new student not yet in the students' OU).

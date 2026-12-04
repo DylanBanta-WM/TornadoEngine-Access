@@ -299,6 +299,37 @@ class AccessTest extends TestCase
         $this->assertSame([], $kid->roles()->pluck('name')->all());
     }
 
+    public function test_a_roles_address_check_lists_people_who_dont_fit(): void
+    {
+        $owner = $this->owner();
+        $student = Role::where('name', 'Student')->first();
+        $fits = User::factory()->create(['name' => 'Ferris Bueller', 'email' => 'wm26fbueller@school.test']);
+        $staff = User::factory()->create(['name' => 'Ed Rooney', 'email' => 'erooney@school.test']);
+        $missing = User::factory()->create(['name' => 'Cameron Frye', 'email' => 'wm26cfrye@school.test']);
+        $fits->roles()->attach($student);
+        $staff->roles()->attach($student);
+        app(Imports::class)->exclude('wm26gone@school.test', 'Left');
+        User::factory()->create(['email' => 'wm26gone@school.test']);
+
+        $this->actingAs($owner)->put("/access/roles/{$student->id}", ['name' => 'Student', 'address_pattern' => '(unclosed'])->assertSessionHasErrors('address_pattern');
+        $this->actingAs($owner)->put("/access/roles/{$student->id}", ['name' => 'Student', 'address_pattern' => '^wm\\d{2}[a-z]+@school\\.test$'])
+            ->assertSessionHasNoErrors()->assertRedirect("/access/roles/{$student->id}/edit");
+
+        // Ed has the role but a staff address; Cameron has a student address but no role. The setup admin and excluded people aren't checked.
+        $this->actingAs($owner)->get("/access/roles/{$student->id}/edit")
+            ->assertSeeInOrder(['Address check', 'doesn&#039;t match (1)', 'erooney@school.test', 'don&#039;t have Student (1)', 'wm26cfrye@school.test'], false)
+            ->assertDontSee('wm26fbueller@school.test')->assertDontSee('wm26gone@school.test');
+        $this->actingAs($owner)->get('/access/roles')->assertSee('2 to check');
+
+        $missing->roles()->attach($student);
+        $staff->roles()->detach($student);
+        $this->actingAs($owner)->get("/access/roles/{$student->id}/edit")->assertSee('Everyone fits');
+        $this->actingAs($owner)->get('/access/roles')->assertDontSee('to check');
+
+        // The Admin role has no check.
+        $this->actingAs($owner)->get('/access/roles/'.Role::admin()->id.'/edit')->assertDontSee('Addresses should match');
+    }
+
     public function test_the_setup_admin_gets_the_admin_role(): void
     {
         $owner = $this->owner();

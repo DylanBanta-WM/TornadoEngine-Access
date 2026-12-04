@@ -11,7 +11,7 @@ class Role extends Model
 {
     protected $table = 'access_roles';
 
-    protected $fillable = ['name', 'description', 'all_permissions'];
+    protected $fillable = ['name', 'description', 'all_permissions', 'address_pattern'];
 
     protected function casts(): array
     {

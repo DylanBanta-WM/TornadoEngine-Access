@@ -22,7 +22,13 @@ class PatternRule extends Model
 
     public function matches(string $email): bool
     {
-        return @preg_match('/'.str_replace('/', '\/', $this->pattern).'/i', $email) === 1;
+        return self::test($this->pattern, $email);
+    }
+
+    /** Whether an address matches a pattern (case doesn't matter). Also used by roles' address checks. */
+    public static function test(string $pattern, string $email): bool
+    {
+        return @preg_match('/'.str_replace('/', '\/', $pattern).'/i', $email) === 1;
     }
 
     public static function valid(string $pattern): bool
