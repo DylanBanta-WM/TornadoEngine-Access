@@ -85,8 +85,12 @@ class UsersController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email'),
                 function ($attribute, $value, $fail) use ($domain) {
-                    if ($domain && ! str_ends_with(strtolower($value), '@'.$domain)) {
-                        $fail(__('Use a :domain address. Only those can sign in.', ['domain' => $domain]));
+                    // Core 0.39+ lets admins allow outside domains and addresses (Administration → Outside accounts).
+                    $outside = method_exists(GoogleSignIn::class, 'allows');
+                    if ($domain && ! str_ends_with(strtolower($value), '@'.$domain) && ! ($outside && GoogleSignIn::allows($value))) {
+                        $fail($outside
+                            ? __('Use a :domain address, or ask an admin to allow this domain or address under Administration → Outside accounts.', ['domain' => $domain])
+                            : __('Use a :domain address. Only those can sign in.', ['domain' => $domain]));
                     }
                 }],
             'name' => ['nullable', 'string', 'max:255'],

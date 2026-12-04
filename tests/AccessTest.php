@@ -97,6 +97,19 @@ class AccessTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'someone@gmail.com']);
     }
 
+    public function test_allowed_outside_addresses_can_be_added(): void
+    {
+        if (! method_exists(\App\Support\GoogleSignIn::class, 'allows')) {
+            $this->markTestSkipped('Needs Core 0.39 (Outside accounts).');
+        }
+        \App\Support\GoogleSignIn::saveAllowed(['partner.test'], ['pat@gmail.com']);
+        $owner = $this->owner();
+
+        $this->actingAs($owner)->post('/access/users', ['email' => 'lee@partner.test'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post('/access/users', ['email' => 'pat@gmail.com'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post('/access/users', ['email' => 'sam@gmail.com'])->assertSessionHasErrors(['email' => 'Use a school.test address, or ask an admin to allow this domain or address under Administration → Outside accounts.']);
+    }
+
     public function test_roles_can_change_and_people_can_be_removed(): void
     {
         $owner = $this->owner();
